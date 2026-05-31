@@ -87,9 +87,10 @@ Cercano, claro y en español de México. Mensajes orientados a la acción
 
 ## 6. Pendientes / siguientes pasos sugeridos
 
-1. Reemplazar el isotipo SVG por el **PNG/vector oficial** del logo.
-2. Conectar un **mapa** (Leaflet/Mapbox) para seleccionar y visualizar la
-   ubicación del reporte.
+1. ~~Conectar un **mapa** para seleccionar y visualizar la ubicación.~~ ✅
+   Implementado con Leaflet + OpenStreetMap (sin API key).
+2. Reemplazar el isotipo SVG por el **PNG/vector oficial** (slot ya listo:
+   `public/logo-sotuta.png` + `<LogoImagen />`).
 3. Notificaciones al ciudadano (SMS/WhatsApp/correo) al cambiar el estatus.
 4. Migrar a **Postgres** y almacenamiento de objetos para las fotos en
    producción.

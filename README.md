@@ -14,7 +14,8 @@ Ayuntamiento de Mérida, adaptada a la línea gráfica e identidad de Sotuta.
   drenaje, parques, limpieza, seguridad, otros).
 - **Reporte exprés**: accesos directos a lo más reportado desde el inicio.
 - **Levantar un reporte** con asunto, descripción, localidad, dirección,
-  **ubicación GPS** y **foto** (cámara o galería) — sin necesidad de registrarse.
+  **ubicación en mapa interactivo** (Leaflet + OpenStreetMap, sin API key:
+  toca el mapa o usa tu GPS) y **foto** (cámara o galería), sin registrarse.
 - **Folio único** (`SOT-2026-XXXXXX`) y **seguimiento por estatus** con línea de
   tiempo (Recibido → En proceso → Atendido → Cerrado).
 - **Panel de administración** para que el personal del Ayuntamiento gestione y
@@ -26,6 +27,13 @@ Ayuntamiento de Mérida, adaptada a la línea gráfica e identidad de Sotuta.
 - **Next.js 14** (App Router) + **React 18** + **TypeScript**
 - **Tailwind CSS** con el sistema de marca de Sotuta
 - **Prisma** + **SQLite** (cambiable a Postgres para producción)
+- **Leaflet** + **OpenStreetMap** para los mapas (sin clave de API)
+
+### Logotipo
+
+El isotipo se renderiza en **SVG** (`src/components/Logo.tsx`), escalable y
+nítido a cualquier tamaño. Para usar el **PNG oficial**, coloca el archivo en
+`public/logo-sotuta.png` y usa el componente `<LogoImagen />` ya incluido.
 
 ## 🚀 Puesta en marcha
 

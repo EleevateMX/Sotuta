@@ -1,9 +1,12 @@
 "use client";
 
 import { useEffect, useState, useCallback } from "react";
+import dynamic from "next/dynamic";
 import { useSearchParams } from "next/navigation";
 import { CATEGORIA_MAP, ESTATUS, type EstatusKey } from "@/lib/categorias";
 import { EstatusBadge } from "./EstatusBadge";
+
+const MapaUbicacion = dynamic(() => import("./MapaUbicacion"), { ssr: false });
 
 type Seguimiento = {
   id: string;
@@ -19,6 +22,8 @@ type Reporte = {
   direccion: string | null;
   estatus: string;
   fotoUrl: string | null;
+  lat: number | null;
+  lng: number | null;
   createdAt: string;
   historial: Seguimiento[];
 };
@@ -133,6 +138,16 @@ export function SeguimientoCliente() {
                 className="mt-2 max-h-64 rounded-xl object-cover"
               />
             )}
+            {typeof reporte.lat === "number" &&
+              typeof reporte.lng === "number" && (
+                <div className="mt-2">
+                  <MapaUbicacion
+                    readOnly
+                    value={{ lat: reporte.lat, lng: reporte.lng }}
+                    className="h-56 w-full"
+                  />
+                </div>
+              )}
           </div>
 
           {/* Línea de tiempo */}

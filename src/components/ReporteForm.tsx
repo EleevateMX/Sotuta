@@ -1,8 +1,17 @@
 "use client";
 
 import { useState } from "react";
+import dynamic from "next/dynamic";
 import Link from "next/link";
 import { LOCALIDADES, type Categoria } from "@/lib/categorias";
+
+// El mapa usa Leaflet (depende de window), así que se carga solo en el cliente.
+const MapaUbicacion = dynamic(() => import("./MapaUbicacion"), {
+  ssr: false,
+  loading: () => (
+    <div className="h-64 w-full animate-pulse rounded-xl bg-verde/5" />
+  ),
+});
 
 type Estado =
   | { fase: "form" }
@@ -179,18 +188,28 @@ export function ReporteForm({ categoria }: { categoria: Categoria }) {
       <div className="rounded-xl border-2 border-dashed border-verde/15 p-4">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
-            <p className="text-sm font-semibold text-verde">Ubicación GPS</p>
+            <p className="text-sm font-semibold text-verde">Ubicación en el mapa</p>
             <p className="text-xs text-verde/50">
-              {geoMsg || "Opcional: ayuda a localizar el reporte con precisión."}
+              {geoMsg ||
+                "Opcional: toca el mapa para marcar el punto exacto o usa tu ubicación."}
             </p>
           </div>
           <button type="button" onClick={ubicarme} className="btn-ghost">
             📍 Usar mi ubicación
           </button>
         </div>
+        <div className="mt-3">
+          <MapaUbicacion
+            value={coords}
+            onChange={(lat, lng) => {
+              setCoords({ lat, lng });
+              setGeoMsg("Punto marcado en el mapa ✓");
+            }}
+          />
+        </div>
         {coords && (
           <p className="mt-2 text-xs text-lima-600">
-            {coords.lat.toFixed(5)}, {coords.lng.toFixed(5)}
+            Coordenadas: {coords.lat.toFixed(5)}, {coords.lng.toFixed(5)}
           </p>
         )}
       </div>
