@@ -1,0 +1,52 @@
+// Esquema de datos — Sotuta Reporta
+// PostgreSQL para producción (Vercel Postgres / Neon / Supabase).
+//   DATABASE_URL → conexión con pooling (pgbouncer)
+//   DIRECT_URL   → conexión directa (usada por las migraciones)
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
+}
+
+model Reporte {
+  id          String   @id @default(cuid())
+  folio       String   @unique
+  categoria   String // id de categoría (ver src/lib/categorias.ts)
+  descripcion String
+  // Ubicación
+  localidad   String // Sotuta, Tabí, Zavala, Tibolón, ...
+  direccion   String?
+  lat         Float?
+  lng         Float?
+  // Contacto del ciudadano
+  nombre      String?
+  telefono    String?
+  // Evidencia
+  fotoUrl     String?
+  // Seguimiento
+  estatus     String   @default("recibido") // recibido | en_proceso | atendido | cerrado
+  prioridad   String   @default("media") // baja | media | alta
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  historial Seguimiento[]
+
+  @@index([categoria])
+  @@index([estatus])
+}
+
+model Seguimiento {
+  id        String   @id @default(cuid())
+  reporteId String
+  reporte   Reporte  @relation(fields: [reporteId], references: [id], onDelete: Cascade)
+  estatus   String
+  nota      String?
+  createdAt DateTime @default(now())
+
+  @@index([reporteId])
+}
