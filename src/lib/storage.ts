@@ -11,27 +11,35 @@ const EXT: Record<string, string> = {
 };
 
 /**
- * Guarda una imagen recibida como data URL (base64) en /public/uploads y
- * devuelve la ruta pública. Si el guardado falla (p.ej. filesystem de solo
- * lectura en serverless), devuelve null sin romper el reporte.
+ * Persiste una imagen recibida como data URL (base64) y devuelve un valor
+ * utilizable como `src` de <img>.
+ *
+ * - En entornos con filesystem de escritura (desarrollo / servidor propio)
+ *   guarda el archivo en /public/uploads y devuelve la ruta pública.
+ * - En serverless (p.ej. Vercel, filesystem de solo lectura) cae de vuelta a
+ *   devolver el propio data URL para almacenarlo en la base de datos, de modo
+ *   que la foto siga funcionando sin almacenamiento externo.
+ *
+ * Devuelve `null` solo si el contenido no es una imagen válida o excede 5 MB.
  */
 export async function guardarFoto(
   dataUrl: string,
   folio: string
 ): Promise<string | null> {
-  try {
-    const match = /^data:(image\/\w+);base64,(.+)$/s.exec(dataUrl);
-    if (!match) return null;
-    const [, mime, b64] = match;
-    const ext = EXT[mime] ?? "img";
-    const buffer = Buffer.from(b64, "base64");
-    if (buffer.byteLength > 5 * 1024 * 1024) return null;
+  const match = /^data:(image\/\w+);base64,(.+)$/s.exec(dataUrl);
+  if (!match) return null;
+  const [, mime, b64] = match;
+  const ext = EXT[mime] ?? "img";
+  const buffer = Buffer.from(b64, "base64");
+  if (buffer.byteLength > 5 * 1024 * 1024) return null;
 
+  try {
     await mkdir(UPLOAD_DIR, { recursive: true });
     const filename = `${folio}.${ext}`;
     await writeFile(path.join(UPLOAD_DIR, filename), buffer);
     return `/uploads/${filename}`;
   } catch {
-    return null;
+    // Filesystem de solo lectura (serverless): guardamos la imagen en la BD.
+    return dataUrl;
   }
 }

@@ -1,14 +1,16 @@
 // Esquema de datos — Sotuta Reporta
-// SQLite por defecto para arrancar sin infraestructura. Para producción,
-// cambia el provider a "postgresql" y ajusta DATABASE_URL.
+// PostgreSQL para producción (Vercel Postgres / Neon / Supabase).
+//   DATABASE_URL → conexión con pooling (pgbouncer)
+//   DIRECT_URL   → conexión directa (usada por las migraciones)
 
 generator client {
   provider = "prisma-client-js"
 }
 
 datasource db {
-  provider = "sqlite"
-  url      = env("DATABASE_URL")
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
 }
 
 model Reporte {
